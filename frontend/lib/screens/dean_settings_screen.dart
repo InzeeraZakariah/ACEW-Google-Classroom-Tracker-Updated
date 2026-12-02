@@ -39,6 +39,13 @@ class DeanSettingsScreen extends StatelessWidget {
             subtitle: "Check which classes are missing from Google Classroom and download them as a PDF",
             builder: (_) => const ClassAvailabilityScreen(),
           ),
+           Padding(
+            padding: const EdgeInsets.only(top: 175),
+            child: const Text(
+              "Developed By\nInzeera Z\nBTech(Hons) AI&DS\nBatch: 2023-27",
+              textAlign: TextAlign.center,
+            ),
+          ),
         ],
       ),
     );
