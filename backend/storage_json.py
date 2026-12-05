@@ -22,6 +22,7 @@ supabase = create_client(SUPABASE_URL, SUPABASE_KEY)
 DATA_DIR = Path(__file__).parent / "data"
 
 JSON_FILES = [
+    "filters.json"
     "academic_schedule.json",
     "commencement_dates.json",
     "due_date.json",
