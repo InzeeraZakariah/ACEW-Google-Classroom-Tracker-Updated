@@ -158,13 +158,14 @@ class _SplashScreenState extends State<SplashScreen>
                   const SizedBox(height: 45),
 
                   const Text(
-                    'Developed by Inzeera Z\nBTech(Hons) AI&DS\n Batch: 2023–27',
+                    'Developed by Inzeera Z\nBTech(Hons) AI&DS\n Batch: 2023–27\n \nSupported By\nDr.Dev R Newlin',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: Colors.white70,
                       height: 1.6,
                     ),
                   ),
+                  
                 ],
               ),
             ),
