@@ -1,7 +1,7 @@
-import json
-import os
+import copy
 import re
 import threading
+from store_data import load_json, save_json
 
 FILTERS_FILE = "filters.json"
 
@@ -27,19 +27,25 @@ class DuplicateError(ValueError):
 
 
 def _load() -> dict:
-    if os.path.exists(FILTERS_FILE):
-        try:
-            with open(FILTERS_FILE, "r") as f:
-                data = json.load(f)
-            return {k: list(data.get(k) or DEFAULTS[k]) for k in KINDS}
-        except Exception:
-            pass
-    return {k: list(v) for k, v in DEFAULTS.items()}
+    try:
+        data = load_json(FILTERS_FILE)
+    except RuntimeError as exc:
+        # Fall back to DEFAULTS ONLY when the file doesn't exist yet.
+        # Any other failure (Supabase down, bad key...) must still raise,
+        # otherwise the next save would overwrite the real file with defaults.
+        message = str(exc).lower()
+        if "not found" in message or "404" in message:
+            return copy.deepcopy(DEFAULTS)
+        raise
+
+    # Tolerate a file that is missing one of the lists.
+    for kind in KINDS:
+        data.setdefault(kind, copy.deepcopy(DEFAULTS[kind]))
+    return data
 
 
 def _save(data: dict):
-    with open(FILTERS_FILE, "w") as f:
-        json.dump(data, f, indent=4)
+    save_json(FILTERS_FILE, data)
 
 
 def _normalize(kind: str, value) -> str:
