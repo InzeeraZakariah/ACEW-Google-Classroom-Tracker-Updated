@@ -42,7 +42,7 @@ class DeanSettingsScreen extends StatelessWidget {
            Padding(
             padding: const EdgeInsets.only(top: 175),
             child: const Text(
-              "Developed By\nInzeera Z\nBTech(Hons) AI&DS\nBatch: 2023-27",
+                'Developed by Inzeera Z\nBTech(Hons) AI&DS\n Batch: 2023–27\n \nSupported By\nDr.Dev R Newlin',
               textAlign: TextAlign.center,
             ),
           ),
