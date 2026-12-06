@@ -360,7 +360,12 @@ class _ClassAvailabilityScreenState extends State<ClassAvailabilityScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Class Availability")),
+      appBar:AppBar(
+        title: const Text(
+        "Class Availability", 
+        textAlign: TextAlign.center,),
+        centerTitle:true,),
+      
       body: Center(
         child: SizedBox(
           width: 700,
