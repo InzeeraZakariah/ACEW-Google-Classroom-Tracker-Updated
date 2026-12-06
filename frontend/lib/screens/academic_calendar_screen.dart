@@ -125,41 +125,7 @@ class _AcademicCalendarScreenState extends State<AcademicCalendarScreen> {
       visibleMonth = DateTime(visibleMonth.year, visibleMonth.month + delta, 1);
     });
   }
-
-  Future<void> addIndianHolidays() async {
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: Text("Add Indian Holidays for ${visibleMonth.year}?"),
-        content: const Text(
-          "Adds the fixed-date national/widely-observed holidays "
-          "(New Year, Republic Day, Labour Day, Independence Day, "
-          "Gandhi Jayanti, Christmas). Movable holidays like Diwali, "
-          "Holi, and Eid shift every year and need manual entry.",
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text("Cancel")),
-          ElevatedButton(onPressed: () => Navigator.pop(context, true), child: const Text("Add")),
-        ],
-      ),
-    );
-
-    if (confirmed != true) return;
-
-    try {
-      await ApiService.seedIndianHolidays(visibleMonth.year);
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Indian holidays added")),
-      );
-      await loadAll();
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Failed to add holidays: $e"), backgroundColor: Colors.red),
-      );
-    }
-  }
+   
 
   Future<void> onDayTap(DateTime date) async {
     final iso = _iso(date);
@@ -326,7 +292,11 @@ class _AcademicCalendarScreenState extends State<AcademicCalendarScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Academic Calendar"),
+        
+        title: const Text(
+          "Academic Calendar",
+          textAlign: TextAlign.center,),
+          centerTitle:true,
         flexibleSpace: const GradientHeader(),
       ),
       body: Center(
@@ -361,11 +331,7 @@ class _AcademicCalendarScreenState extends State<AcademicCalendarScreen> {
 
               const SizedBox(height: 15),
 
-              OutlinedButton.icon(
-                onPressed: addIndianHolidays,
-                icon: const Icon(Icons.flag, size: 16),
-                label: Text("Add Indian Holidays for ${visibleMonth.year}"),
-              ),
+            
 
               const SizedBox(height: 15),
 
