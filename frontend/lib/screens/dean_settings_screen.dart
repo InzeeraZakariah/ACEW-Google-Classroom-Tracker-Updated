@@ -12,7 +12,11 @@ class DeanSettingsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text("Due Date Settings")),
+      appBar: AppBar(title: const Text(
+        "Due Date Settings",
+        textAlign: TextAlign.center,
+        centerTitle: true,
+      )),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
