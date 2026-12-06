@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/api_service.dart';
 import '../services/report_downloader.dart';
+import '../theme/app_theme.dart';
 
 String _iso(DateTime d) =>
     "${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}";
@@ -178,7 +179,7 @@ class _AcademicCalendarScreenState extends State<AcademicCalendarScreen> {
           if (scheduleEntry != null)
             SimpleDialogOption(
               onPressed: () => Navigator.pop(context, "delete_schedule"),
-              child: const Text("Remove Schedule", style: TextStyle(color: Colors.red)),
+              child: const Text("Remove Schedule", style: TextStyle(color: Colors.redAccent)),
             ),
           const Divider(),
           SimpleDialogOption(
@@ -232,7 +233,7 @@ class _AcademicCalendarScreenState extends State<AcademicCalendarScreen> {
             content: TextField(
               controller: nameController,
               autofocus: true,
-              decoration: const InputDecoration(labelText: "Holiday Name", border: OutlineInputBorder()),
+              decoration: const InputDecoration(labelText: "Holiday Name"),
             ),
             actions: [
               TextButton(onPressed: () => Navigator.pop(context), child: const Text("Cancel")),
@@ -279,7 +280,6 @@ class _AcademicCalendarScreenState extends State<AcademicCalendarScreen> {
               decoration: const InputDecoration(
                 labelText: "Label",
                 hintText: "Example: AY 2026-27 Commencement",
-                border: OutlineInputBorder(),
               ),
             ),
             actions: [
@@ -327,6 +327,7 @@ class _AcademicCalendarScreenState extends State<AcademicCalendarScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text("Academic Calendar"),
+        flexibleSpace: const GradientHeader(),
       ),
       body: Center(
         child: SizedBox(
@@ -348,12 +349,12 @@ class _AcademicCalendarScreenState extends State<AcademicCalendarScreen> {
 
               const SizedBox(height: 10),
 
-              Wrap(
+              const Wrap(
                 spacing: 12,
                 runSpacing: 6,
-                children: const [
+                children: [
                   _LegendDot(color: Colors.redAccent, label: "Holiday"),
-                  _LegendDot(color: Colors.indigo, label: "Scheduled due date"),
+                  _LegendDot(color: AppColors.teal, label: "Scheduled due date"),
                   _LegendDot(color: Colors.green, label: "Commencement"),
                 ],
               ),
@@ -362,34 +363,8 @@ class _AcademicCalendarScreenState extends State<AcademicCalendarScreen> {
 
               OutlinedButton.icon(
                 onPressed: addIndianHolidays,
-                icon: const Icon(Icons.flag),
+                icon: const Icon(Icons.flag, size: 16),
                 label: Text("Add Indian Holidays for ${visibleMonth.year}"),
-              ),
-
-              const SizedBox(height: 10),
-
-              ElevatedButton.icon(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const _ScheduleCompletionScreen()),
-                  );
-                },
-                icon: const Icon(Icons.fact_check),
-                label: const Text("Check Schedule Completion"),
-              ),
-
-              const SizedBox(height: 10),
-
-              OutlinedButton.icon(
-                onPressed: () {
-                  Navigator.push(
-                    context,
-                    MaterialPageRoute(builder: (_) => const _NamingCheckScreen()),
-                  );
-                },
-                icon: const Icon(Icons.spellcheck),
-                label: const Text("Check Naming Mismatches"),
               ),
 
               const SizedBox(height: 15),
@@ -403,7 +378,10 @@ class _AcademicCalendarScreenState extends State<AcademicCalendarScreen> {
                 children: [
                   for (final w in const ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"])
                     Center(
-                      child: Text(w, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.grey)),
+                      child: Text(
+                        w,
+                        style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.textSecondary),
+                      ),
                     ),
                   for (int i = 0; i < leadingEmptyDays; i++) const SizedBox.shrink(),
                   for (int day = 1; day <= daysInMonth; day++)
@@ -427,7 +405,7 @@ class _AcademicCalendarScreenState extends State<AcademicCalendarScreen> {
               for (final s in schedule.where((s) => (s["date"] as String).compareTo(_iso(today)) >= 0).take(5))
                 ListTile(
                   dense: true,
-                  leading: const Icon(Icons.circle, size: 10, color: Colors.indigo),
+                  leading: const Icon(Icons.circle, size: 10, color: AppColors.teal),
                   title: Text("Regulation ${s["regulation"]}"),
                   subtitle: Text(_pairsLabel(s)),
                   trailing: Text(s["date"] ?? ""),
@@ -447,8 +425,8 @@ class _AcademicCalendarScreenState extends State<AcademicCalendarScreen> {
     final isToday = _iso(today) == iso;
 
     Color? fill;
-    if (isHoliday) fill = Colors.redAccent.withOpacity(0.15);
-    if (isCommencement) fill = Colors.green.withOpacity(0.15);
+    if (isHoliday) fill = Colors.redAccent.withOpacity(0.2);
+    if (isCommencement) fill = Colors.green.withOpacity(0.2);
 
     return InkWell(
       onTap: () => onDayTap(date),
@@ -456,7 +434,7 @@ class _AcademicCalendarScreenState extends State<AcademicCalendarScreen> {
         margin: const EdgeInsets.all(2),
         decoration: BoxDecoration(
           color: fill,
-          border: isToday ? Border.all(color: Colors.indigo, width: 2) : null,
+          border: isToday ? Border.all(color: AppColors.teal, width: 2) : null,
           borderRadius: BorderRadius.circular(6),
         ),
         child: Stack(
@@ -466,7 +444,7 @@ class _AcademicCalendarScreenState extends State<AcademicCalendarScreen> {
             if (isScheduled)
               const Positioned(
                 bottom: 4,
-                child: Icon(Icons.circle, size: 6, color: Colors.indigo),
+                child: Icon(Icons.circle, size: 6, color: AppColors.teal),
               ),
           ],
         ),
@@ -497,127 +475,6 @@ class _LegendDot extends StatelessWidget {
         Icon(Icons.circle, size: 10, color: color),
         const SizedBox(width: 4),
         Text(label, style: const TextStyle(fontSize: 12)),
-      ],
-    );
-  }
-}
-
-// ============================================================
-// YEAR + DEPARTMENT PAIR PICKER (shared)
-// ============================================================
-//
-// Used by both the Schedule Editor and Schedule Completion screens.
-// Deliberately NOT two separate multi-selects — that shape
-// cross-multiplies (Years [III, II] x Departments [CSE, IT] would
-// expand to all four combinations instead of just the pairs picked).
-// Fully controlled: the parent owns `pairs`.
-
-class _YearDepartmentPairPicker extends StatefulWidget {
-  final List<String> years;
-  final List<String> departments;
-  final List<Map<String, String>> pairs;
-  final void Function(String year, String department) onAdd;
-  final void Function(Map<String, String> pair) onRemove;
-
-  const _YearDepartmentPairPicker({
-    required this.years,
-    required this.departments,
-    required this.pairs,
-    required this.onAdd,
-    required this.onRemove,
-  });
-
-  @override
-  State<_YearDepartmentPairPicker> createState() => _YearDepartmentPairPickerState();
-}
-
-class _YearDepartmentPairPickerState extends State<_YearDepartmentPairPicker> {
-  static const String _all = "__ALL__";
-
-  String? pickerYear;
-  String? pickerDepartment;
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text("Year + Department Combinations", style: TextStyle(fontWeight: FontWeight.bold)),
-        const SizedBox(height: 4),
-        const Text(
-          "Add each Year/Department pair you want — e.g. III + CSE, "
-          "then II + IT — rather than picking Years and Departments "
-          "separately, which would wrongly combine every Year with "
-          "every Department.",
-          style: TextStyle(color: Colors.grey, fontSize: 12),
-        ),
-        const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(
-              child: DropdownButtonFormField<String>(
-                value: pickerYear,
-                decoration: const InputDecoration(labelText: "Year", border: OutlineInputBorder()),
-                items: [
-                  const DropdownMenuItem(
-                    value: _all,
-                    child: Text("All Years", style: TextStyle(fontWeight: FontWeight.bold)),
-                  ),
-                  ...widget.years.map((y) => DropdownMenuItem(value: y, child: Text(y))),
-                ],
-                onChanged: (v) => setState(() => pickerYear = v),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: DropdownButtonFormField<String>(
-                value: pickerDepartment,
-                decoration: const InputDecoration(labelText: "Department", border: OutlineInputBorder()),
-                items: [
-                  const DropdownMenuItem(
-                    value: _all,
-                    child: Text("All Departments", style: TextStyle(fontWeight: FontWeight.bold)),
-                  ),
-                  ...widget.departments.map((d) => DropdownMenuItem(value: d, child: Text(d))),
-                ],
-                onChanged: (v) => setState(() => pickerDepartment = v),
-              ),
-            ),
-            const SizedBox(width: 10),
-            IconButton(
-              icon: const Icon(Icons.add_circle, color: Colors.indigo),
-              onPressed: () {
-                if (pickerYear == null || pickerDepartment == null) return;
-
-                // "All" expands to every known value; duplicates are
-                // ignored by the parent's addPair.
-                final yearsToAdd = pickerYear == _all ? widget.years : [pickerYear!];
-                final deptsToAdd = pickerDepartment == _all ? widget.departments : [pickerDepartment!];
-
-                for (final y in yearsToAdd) {
-                  for (final d in deptsToAdd) {
-                    widget.onAdd(y, d);
-                  }
-                }
-                setState(() {
-                  pickerYear = null;
-                  pickerDepartment = null;
-                });
-              },
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: widget.pairs.map((p) {
-            return Chip(
-              label: Text("${p['year']} + ${p['department']}"),
-              onDeleted: () => widget.onRemove(p),
-            );
-          }).toList(),
-        ),
       ],
     );
   }
@@ -802,6 +659,7 @@ class _ScheduleEditorScreenState extends State<_ScheduleEditorScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text("${isEditing ? 'Edit' : 'Set'} Schedule — ${widget.date}"),
+        flexibleSpace: const GradientHeader(),
         actions: [
           if (isEditing)
             IconButton(
@@ -819,9 +677,9 @@ class _ScheduleEditorScreenState extends State<_ScheduleEditorScreen> {
             children: [
               DropdownButtonFormField<String>(
                 value: selectedRegulation,
+                isExpanded: true,
                 decoration: InputDecoration(
                   labelText: isLoadingMeta ? "Loading..." : "Regulation",
-                  border: const OutlineInputBorder(),
                 ),
                 items: regulations
                     .map((r) => DropdownMenuItem(value: r["name"].toString(), child: Text(r["name"].toString())))
@@ -851,7 +709,6 @@ class _ScheduleEditorScreenState extends State<_ScheduleEditorScreen> {
                 decoration: const InputDecoration(
                   labelText: "Notes Required Units",
                   hintText: "Example: unit-1, unit-2",
-                  border: OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 15),
@@ -860,7 +717,6 @@ class _ScheduleEditorScreenState extends State<_ScheduleEditorScreen> {
                 decoration: const InputDecoration(
                   labelText: "Assignments Required",
                   hintText: "Example: 1, 2",
-                  border: OutlineInputBorder(),
                 ),
               ),
               const SizedBox(height: 15),
@@ -869,7 +725,6 @@ class _ScheduleEditorScreenState extends State<_ScheduleEditorScreen> {
                 decoration: const InputDecoration(
                   labelText: "QA Required Units (all parts of the regulation)",
                   hintText: "Example: unit-1, unit-2",
-                  border: OutlineInputBorder(),
                 ),
               ),
 
@@ -877,7 +732,7 @@ class _ScheduleEditorScreenState extends State<_ScheduleEditorScreen> {
 
               ElevatedButton.icon(
                 onPressed: isSaving ? null : save,
-                icon: const Icon(Icons.event_available),
+                icon: const Icon(Icons.event_available, size: 18),
                 label: Text(
                   isSaving
                       ? "Saving..."
@@ -892,6 +747,141 @@ class _ScheduleEditorScreenState extends State<_ScheduleEditorScreen> {
   }
 }
 
+
+// Used by the Schedule Editor, Schedule Completion and Naming Check
+// screens. Deliberately NOT two separate multi-selects — that shape
+// cross-multiplies (Years [III, II] x Departments [CSE, IT] would
+// expand to all four combinations instead of just the pairs picked).
+// Fully controlled: the parent owns `pairs`.
+class _YearDepartmentPairPicker extends StatefulWidget {
+  final List<String> years;
+  final List<String> departments;
+  final List<Map<String, String>> pairs;
+  final void Function(String year, String department) onAdd;
+  final void Function(Map<String, String> pair) onRemove;
+
+  const _YearDepartmentPairPicker({
+    required this.years,
+    required this.departments,
+    required this.pairs,
+    required this.onAdd,
+    required this.onRemove,
+  });
+
+  @override
+  State<_YearDepartmentPairPicker> createState() =>
+      _YearDepartmentPairPickerState();
+}
+
+class _YearDepartmentPairPickerState extends State<_YearDepartmentPairPicker> {
+  static const String _all = "__ALL__";
+
+  String? pickerYear;
+  String? pickerDepartment;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          "Year + Department Combinations",
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 4),
+        const Text(
+          "Add each Year/Department pair you want — e.g. III + CSE, "
+          "then II + IT — rather than picking Years and Departments "
+          "separately, which would wrongly combine every Year with "
+          "every Department.",
+          style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
+        ),
+        const SizedBox(height: 10),
+        Row(
+          children: [
+            Expanded(
+              child: DropdownButtonFormField<String>(
+                value: pickerYear,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: "Year"),
+                items: [
+                  const DropdownMenuItem(
+                    value: _all,
+                    child: Text(
+                      "All Years",
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  ...widget.years
+                      .map((y) => DropdownMenuItem(value: y, child: Text(y))),
+                ],
+                onChanged: (v) => setState(() => pickerYear = v),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: DropdownButtonFormField<String>(
+                value: pickerDepartment,
+                isExpanded: true,
+                decoration: const InputDecoration(labelText: "Department"),
+                items: [
+                  const DropdownMenuItem(
+                    value: _all,
+                    child: Text(
+                      "All Departments",
+                      style: TextStyle(fontWeight: FontWeight.bold),
+                    ),
+                  ),
+                  ...widget.departments
+                      .map((d) => DropdownMenuItem(value: d, child: Text(d))),
+                ],
+                onChanged: (v) => setState(() => pickerDepartment = v),
+              ),
+            ),
+            const SizedBox(width: 10),
+            IconButton(
+              icon: const Icon(Icons.add_circle, color: AppColors.teal),
+              onPressed: () {
+                if (pickerYear == null || pickerDepartment == null) return;
+
+                // "All" expands to every known value; duplicates are
+                // ignored by the parent's addPair.
+                final yearsToAdd =
+                    pickerYear == _all ? widget.years : [pickerYear!];
+                final deptsToAdd = pickerDepartment == _all
+                    ? widget.departments
+                    : [pickerDepartment!];
+
+                for (final y in yearsToAdd) {
+                  for (final d in deptsToAdd) {
+                    widget.onAdd(y, d);
+                  }
+                }
+                setState(() {
+                  pickerYear = null;
+                  pickerDepartment = null;
+                });
+              },
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: widget.pairs.map((p) {
+            return Chip(
+              label: Text("${p['year']} + ${p['department']}"),
+              onDeleted: () => widget.onRemove(p),
+            );
+          }).toList(),
+        ),
+      ],
+    );
+  }
+}
+
+
 // ============================================================
 // CHECK SCHEDULE COMPLETION
 // ============================================================
@@ -901,14 +891,15 @@ class _ScheduleEditorScreenState extends State<_ScheduleEditorScreen> {
 // Classroom is only read at this point, for the Year+Department
 // combinations scheduled on that date.
 
-class _ScheduleCompletionScreen extends StatefulWidget {
-  const _ScheduleCompletionScreen();
+class ScheduleCompletionScreen extends StatefulWidget {
+  const ScheduleCompletionScreen({super.key});
 
   @override
-  State<_ScheduleCompletionScreen> createState() => _ScheduleCompletionScreenState();
+  State<ScheduleCompletionScreen> createState() =>
+      _ScheduleCompletionScreenState();
 }
 
-class _ScheduleCompletionScreenState extends State<_ScheduleCompletionScreen> {
+class _ScheduleCompletionScreenState extends State<ScheduleCompletionScreen> {
   List<Map<String, dynamic>> scheduledDates = [];
   bool isLoading = false;
   String? downloadingDate;
@@ -926,13 +917,17 @@ class _ScheduleCompletionScreenState extends State<_ScheduleCompletionScreen> {
       if (!mounted) return;
       setState(() {
         // Most recent first.
-        scheduledDates = [...data]
-          ..sort((a, b) => (b["date"] as String).compareTo(a["date"] as String));
+        scheduledDates = [...data]..sort(
+            (a, b) => (b["date"] as String).compareTo(a["date"] as String),
+          );
       });
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Failed to load due dates: $e"), backgroundColor: Colors.red),
+        SnackBar(
+          content: Text("Failed to load due dates: $e"),
+          backgroundColor: Colors.red,
+        ),
       );
     }
     if (!mounted) return;
@@ -948,12 +943,19 @@ class _ScheduleCompletionScreenState extends State<_ScheduleCompletionScreen> {
       await downloadDueDateReports(regulation, date: date);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Pending and Completed reports (Excel and PDF) for $date downloaded")),
+        SnackBar(
+          content: Text(
+            "Pending and Completed reports (Excel and PDF) for $date downloaded",
+          ),
+        ),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Failed to download report: $e"), backgroundColor: Colors.red),
+        SnackBar(
+          content: Text("Failed to download report: $e"),
+          backgroundColor: Colors.red,
+        ),
       );
     }
     if (!mounted) return;
@@ -965,13 +967,7 @@ class _ScheduleCompletionScreenState extends State<_ScheduleCompletionScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text("Check Schedule Completion"),
-        actions: [
-          IconButton(
-            tooltip: "Refresh",
-            icon: const Icon(Icons.refresh),
-            onPressed: isLoading ? null : loadSchedule,
-          ),
-        ],
+        flexibleSpace: const GradientHeader(),
       ),
       body: Center(
         child: SizedBox(
@@ -983,19 +979,21 @@ class _ScheduleCompletionScreenState extends State<_ScheduleCompletionScreen> {
                 "Tap a scheduled due date to download its Pending and "
                 "Completed reports as Excel sheets (one sheet per "
                 "course) and as PDFs.",
-                style: TextStyle(color: Colors.grey),
+                style: TextStyle(color: AppColors.textSecondary),
               ),
               const SizedBox(height: 16),
-
               if (isLoading)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 12),
                   child: Center(child: CircularProgressIndicator()),
                 )
               else if (scheduledDates.isEmpty)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Text("No due dates scheduled yet.", style: TextStyle(color: Colors.grey.shade600)),
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 12),
+                  child: Text(
+                    "No due dates scheduled yet.",
+                    style: TextStyle(color: AppColors.textSecondary),
+                  ),
                 )
               else
                 Card(
@@ -1003,8 +1001,10 @@ class _ScheduleCompletionScreenState extends State<_ScheduleCompletionScreen> {
                     children: [
                       for (final entry in scheduledDates)
                         ListTile(
-                          leading: const Icon(Icons.event, color: Colors.indigo),
-                          title: Text("${entry["date"]} — Regulation ${entry["regulation"]}"),
+                          leading: const Icon(Icons.event, color: AppColors.teal),
+                          title: Text(
+                            "${entry["date"]} — Regulation ${entry["regulation"]}",
+                          ),
                           subtitle: Text(_pairsLabel(entry)),
                           trailing: downloadingDate == entry["date"]
                               ? const SizedBox(
@@ -1012,8 +1012,10 @@ class _ScheduleCompletionScreenState extends State<_ScheduleCompletionScreen> {
                                   height: 16,
                                   child: CircularProgressIndicator(strokeWidth: 2),
                                 )
-                              : const Icon(Icons.download, color: Colors.indigo),
-                          onTap: downloadingDate != null ? null : () => downloadForDate(entry),
+                              : const Icon(Icons.download, color: AppColors.teal),
+                          onTap: downloadingDate != null
+                              ? null
+                              : () => downloadForDate(entry),
                         ),
                     ],
                   ),
@@ -1035,14 +1037,14 @@ class _ScheduleCompletionScreenState extends State<_ScheduleCompletionScreen> {
 // format — grouped by department, then course — as Excel or PDF.
 // Google Classroom is read only when a button is pressed.
 
-class _NamingCheckScreen extends StatefulWidget {
-  const _NamingCheckScreen();
+class NamingCheckScreen extends StatefulWidget {
+  const NamingCheckScreen({super.key});
 
   @override
-  State<_NamingCheckScreen> createState() => _NamingCheckScreenState();
+  State<NamingCheckScreen> createState() => _NamingCheckScreenState();
 }
 
-class _NamingCheckScreenState extends State<_NamingCheckScreen> {
+class _NamingCheckScreenState extends State<NamingCheckScreen> {
   List<String> allYears = [];
   List<String> allDepartments = [];
   List<Map<String, String>> selectedPairs = [];
@@ -1069,7 +1071,10 @@ class _NamingCheckScreenState extends State<_NamingCheckScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Failed to load years/departments: $e"), backgroundColor: Colors.red),
+        SnackBar(
+          content: Text("Failed to load years/departments: $e"),
+          backgroundColor: Colors.red,
+        ),
       );
     }
     if (!mounted) return;
@@ -1077,10 +1082,14 @@ class _NamingCheckScreenState extends State<_NamingCheckScreen> {
   }
 
   void addPair(String year, String department) {
-    final exists = selectedPairs.any((p) => p["year"] == year && p["department"] == department);
+    final exists = selectedPairs
+        .any((p) => p["year"] == year && p["department"] == department);
     if (exists) return;
     setState(() {
-      selectedPairs = [...selectedPairs, {"year": year, "department": department}];
+      selectedPairs = [
+        ...selectedPairs,
+        {"year": year, "department": department},
+      ];
     });
   }
 
@@ -1106,12 +1115,19 @@ class _NamingCheckScreenState extends State<_NamingCheckScreen> {
       await downloadNamingMismatches(selectedPairs, format: format);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Naming mismatch report (${format.toUpperCase()}) downloaded")),
+        SnackBar(
+          content: Text(
+            "Naming mismatch report (${format.toUpperCase()}) downloaded",
+          ),
+        ),
       );
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Failed to download report: $e"), backgroundColor: Colors.red),
+        SnackBar(
+          content: Text("Failed to download report: $e"),
+          backgroundColor: Colors.red,
+        ),
       );
     }
     if (!mounted) return;
@@ -1123,7 +1139,10 @@ class _NamingCheckScreenState extends State<_NamingCheckScreen> {
     final busy = downloadingFormat != null;
 
     return Scaffold(
-      appBar: AppBar(title: const Text("Check Naming Mismatches")),
+      appBar: AppBar(
+        title: const Text("Check Naming Mismatches"),
+        flexibleSpace: const GradientHeader(),
+      ),
       body: Center(
         child: SizedBox(
           width: 700,
@@ -1136,18 +1155,21 @@ class _NamingCheckScreenState extends State<_NamingCheckScreen> {
                 "'Unit-3', or a QA title with no Part), for every section "
                 "of the chosen years and departments. The report is "
                 "grouped by department, then course.",
-                style: TextStyle(color: Colors.grey),
+                style: TextStyle(color: AppColors.textSecondary),
               ),
               const SizedBox(height: 12),
-              const Text("Standard names", style: TextStyle(fontWeight: FontWeight.bold)),
+              const Text(
+                "Standard names",
+                style: TextStyle(fontWeight: FontWeight.bold),
+              ),
               const SizedBox(height: 4),
               const Text("Notes:  Unit 1  /  Unit-1"),
-              const Text("Assignment:  Assignment-1  /  Assignment 1  /  Unit-1 Assignment"),
+              const Text(
+                "Assignment:  Assignment-1  /  Assignment 1  /  Unit-1 Assignment",
+              ),
               const Text("QA:  Unit-1 Part-A Q&A  (Part A is also accepted)"),
               const Text("Capital, small and sentence case are all accepted."),
-
               const SizedBox(height: 20),
-
               if (isLoadingMeta)
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 12),
@@ -1161,24 +1183,30 @@ class _NamingCheckScreenState extends State<_NamingCheckScreen> {
                   onAdd: addPair,
                   onRemove: removePair,
                 ),
-
               const SizedBox(height: 20),
-
               Row(
                 children: [
                   Expanded(
                     child: ElevatedButton.icon(
                       onPressed: busy ? null : () => download("xlsx"),
-                      icon: const Icon(Icons.table_chart),
-                      label: Text(downloadingFormat == "xlsx" ? "Downloading..." : "Download Excel"),
+                      icon: const Icon(Icons.table_chart, size: 18),
+                      label: Text(
+                        downloadingFormat == "xlsx"
+                            ? "Downloading..."
+                            : "Download Excel",
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: ElevatedButton.icon(
                       onPressed: busy ? null : () => download("pdf"),
-                      icon: const Icon(Icons.picture_as_pdf),
-                      label: Text(downloadingFormat == "pdf" ? "Downloading..." : "Download PDF"),
+                      icon: const Icon(Icons.picture_as_pdf, size: 18),
+                      label: Text(
+                        downloadingFormat == "pdf"
+                            ? "Downloading..."
+                            : "Download PDF",
+                      ),
                     ),
                   ),
                 ],
