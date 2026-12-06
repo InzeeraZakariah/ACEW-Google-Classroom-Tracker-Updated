@@ -15,8 +15,9 @@ class DeanSettingsScreen extends StatelessWidget {
       appBar: AppBar(title: const Text(
         "Due Date Settings",
         textAlign: TextAlign.center,
+      ),
         centerTitle: true,
-      )),
+      ),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
