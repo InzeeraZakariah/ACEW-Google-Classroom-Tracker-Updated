@@ -308,8 +308,12 @@ class _RegulationSetupScreenState extends State<RegulationSetupScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Regulation Setup"),
+        title: const Text(
+          "Regulation Setup",
+           textAlign: TextAlign.center,),
+          centerTitle:true,
       ),
+      
       body: Center(
         child: SizedBox(
           width: 650,
