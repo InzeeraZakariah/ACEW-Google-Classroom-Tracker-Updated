@@ -59,11 +59,9 @@ class AppTheme {
       bodyColor: AppColors.textPrimary,
       displayColor: AppColors.textPrimary,
     );
-
     OutlineInputBorder inputBorder(Color c, [double w = 1]) => OutlineInputBorder(
           borderRadius: BorderRadius.circular(10),
-          borderSide: BorderSide(color: c, width: w),
-        );
+          borderSide: BorderSide(color: c, width: w),);
 
     return base.copyWith(
       colorScheme: ColorScheme.fromSeed(
