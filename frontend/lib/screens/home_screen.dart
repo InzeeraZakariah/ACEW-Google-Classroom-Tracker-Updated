@@ -387,12 +387,13 @@ class _HomeScreenState extends State<HomeScreen> {
           onPressed: showAboutDialogBox,
         ),
         title: const Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               "ACEW Classroom Tracker",
+              textAlign: TextAlign.center,
               style: TextStyle(fontWeight: FontWeight.bold),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
@@ -400,6 +401,8 @@ class _HomeScreenState extends State<HomeScreen> {
             Flexible(child: BlinkingCredits()),
           ],
         ),
+        centerTitle:true,
+        
         actions: [
           // Settings
           IconButton(
