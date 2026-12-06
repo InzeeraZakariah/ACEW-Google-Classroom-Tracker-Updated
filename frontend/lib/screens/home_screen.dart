@@ -91,7 +91,6 @@ class _BlinkingCreditsState extends State<BlinkingCredits>
     );
   }
 }
-
 // Small dashboard card (Classes / Staff)
 class _StatCard extends StatelessWidget {
   final String title;
@@ -184,7 +183,6 @@ class _HomeScreenState extends State<HomeScreen> {
       sections = List<String>.from(data["sections"]);
     });
   }
-
   // Reload the lists and drop any selection that no longer exists —
   // a dropdown throws if its value is not one of its items.
   Future<void> refreshFilters() async {
