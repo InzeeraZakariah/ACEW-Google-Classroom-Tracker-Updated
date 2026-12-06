@@ -2,12 +2,13 @@ import 'dart:typed_data';
 import 'package:file_saver/file_saver.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
+import 'package:data_table_2/data_table_2.dart';
 import '../models/classroom_model.dart';
 import '../services/api_service.dart';
-import 'package:data_table_2/data_table_2.dart';
-import '../widgets/dashboard_card.dart';
+import '../theme/app_theme.dart';
 import '../widgets/manage_filters_dialog.dart';
 import 'dean_settings_screen.dart';
+import 'academic_calendar_screen.dart'; // ScheduleCompletionScreen and NamingCheckScreen
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -66,7 +67,10 @@ class _BlinkingCreditsState extends State<BlinkingCredits>
   @override
   Widget build(BuildContext context) {
     final (label, name) = _credits[_index];
-    final style = Theme.of(context).textTheme.labelSmall;
+    final style = Theme.of(context)
+        .textTheme
+        .labelSmall
+        ?.copyWith(color: AppColors.teal);
 
     return FadeTransition(
       opacity: _controller,
@@ -88,6 +92,61 @@ class _BlinkingCreditsState extends State<BlinkingCredits>
   }
 }
 
+// Small dashboard card (Classes / Staff)
+class _StatCard extends StatelessWidget {
+  final String title;
+  final String value;
+  final IconData icon;
+  final Color color;
+
+  const _StatCard({
+    required this.title,
+    required this.value,
+    required this.icon,
+    required this.color,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 130,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.15),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withOpacity(0.5)),
+      ),
+      child: Row(
+        children: [
+          Icon(icon, size: 22, color: Colors.white),
+          const SizedBox(width: 10),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 11,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+              Text(
+                value,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _HomeScreenState extends State<HomeScreen> {
   List<ClassroomModel> records = [];
 
@@ -103,7 +162,7 @@ class _HomeScreenState extends State<HomeScreen> {
   String? selectedSection;
 
   // Dropdown options come from the backend /filters route. Add or
-  // remove them with the sliders button next to the Section dropdown.
+  // remove them with the Manage button next to the Section dropdown.
   List<String> departments = [];
   List<String> years = [];
   List<String> sections = [];
@@ -134,7 +193,10 @@ class _HomeScreenState extends State<HomeScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Failed to reload filters: $e"), backgroundColor: Colors.red),
+        SnackBar(
+          content: Text("Failed to reload filters: $e"),
+          backgroundColor: Colors.red,
+        ),
       );
       return;
     }
@@ -190,9 +252,8 @@ class _HomeScreenState extends State<HomeScreen> {
         records = data;
         totalClasses = data.map((e) => e.className).toSet().length;
         totalStaff = data.length;
-        completedStaff = data
-            .where((e) => e.pending.status == "Completed")
-            .length;
+        completedStaff =
+            data.where((e) => e.pending.status == "Completed").length;
 
         pendingStaff = totalStaff - completedStaff;
       });
@@ -273,18 +334,60 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
+  // Compact dropdown with a fixed width
+  Widget _filterDropdown({
+    required String label,
+    required double width,
+    required String? value,
+    required List<String> items,
+    required ValueChanged<String?> onChanged,
+  }) {
+    return SizedBox(
+      width: width,
+      child: DropdownButtonFormField<String>(
+        value: value,
+        isExpanded: true,
+        isDense: true,
+        style: const TextStyle(fontSize: 13, color: AppColors.textPrimary),
+        decoration: InputDecoration(labelText: label),
+        items: items
+            .map((e) => DropdownMenuItem(value: e, child: Text(e)))
+            .toList(),
+        onChanged: onChanged,
+      ),
+    );
+  }
+
+  // Compact action button
+  Widget _actionButton({
+    required String label,
+    required IconData icon,
+    required VoidCallback? onPressed,
+    required ButtonStyle style,
+    bool outlined = false,
+  }) {
+    final child = Text(label, style: const TextStyle(fontSize: 12.5));
+    final icn = Icon(icon, size: 16);
+
+    return outlined
+        ? OutlinedButton.icon(
+            onPressed: onPressed, icon: icn, label: child, style: style)
+        : ElevatedButton.icon(
+            onPressed: onPressed, icon: icn, label: child, style: style);
+  }
+
   // UI
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
         toolbarHeight: 64,
+        flexibleSpace: const GradientHeader(),
         leading: IconButton(
           icon: const Icon(Icons.info_outline),
           tooltip: "About",
           onPressed: showAboutDialogBox,
         ),
-
         title: const Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -296,11 +399,9 @@ class _HomeScreenState extends State<HomeScreen> {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
-            SizedBox(width: 12),
             Flexible(child: BlinkingCredits()),
           ],
         ),
-
         actions: [
           // Settings
           IconButton(
@@ -309,16 +410,27 @@ class _HomeScreenState extends State<HomeScreen> {
             onPressed: openSettings,
           ),
 
-          Padding(
-            padding: const EdgeInsets.only(right: 15),
-            child: Center(
-              child: Text(
-                "Records : ${records.length}",
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
+          // Records pill
+          Container(
+            margin: const EdgeInsets.only(right: 15),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: AppColors.teal.withOpacity(0.6)),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.storage, size: 16, color: AppColors.teal),
+                const SizedBox(width: 6),
+                Text(
+                  "Records : ${records.length}",
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
-              ),
+              ],
             ),
           ),
         ],
@@ -328,131 +440,135 @@ class _HomeScreenState extends State<HomeScreen> {
         padding: const EdgeInsets.all(20),
         child: Column(
           children: [
-            // Filters + Buttons
-            Column(
-              children: [
-                Row(
-                  children: [
-                    Expanded(
-                      child: DropdownButtonFormField<String>(
-                        value: selectedDepartment,
-                        decoration: const InputDecoration(
-                          labelText: "Department",
-                          border: OutlineInputBorder(),
-                        ),
-                        items: departments
-                            .map(
-                              (e) => DropdownMenuItem(value: e, child: Text(e)),
-                            )
-                            .toList(),
-                        onChanged: (value) {
-                          setState(() {
-                            selectedDepartment = value;
-                          });
-                        },
-                      ),
+            // Filters (compact, fixed width)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Wrap(
+                spacing: 10,
+                runSpacing: 10,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  _filterDropdown(
+                    label: "Department",
+                    width: 450,
+                    value: selectedDepartment,
+                    items: departments,
+                    onChanged: (v) => setState(() => selectedDepartment = v),
+                  ),
+                  _filterDropdown(
+                    label: "Year",
+                    width: 450,
+                    value: selectedYear,
+                    items: years,
+                    onChanged: (v) => setState(() => selectedYear = v),
+                  ),
+                  _filterDropdown(
+                    label: "Section",
+                    width: 450,
+                    value: selectedSection,
+                    items: sections,
+                    onChanged: (v) => setState(() => selectedSection = v),
+                  ),
+
+                  // Add / remove departments, years and sections
+                  Tooltip(
+                    message: "Add / remove departments, years, sections",
+                    child: OutlinedButton.icon(
+                      onPressed: openManageFilters,
+                      icon: const Icon(Icons.tune, size: 16),
+                      label: const Text("Manage",
+                          style: TextStyle(fontSize: 12.5)),
                     ),
-
-                    const SizedBox(width: 10),
-
-                    Expanded(
-                      child: DropdownButtonFormField<String>(
-                        value: selectedYear,
-                        decoration: const InputDecoration(
-                          labelText: "Year",
-                          border: OutlineInputBorder(),
-                        ),
-                        items: years
-                            .map(
-                              (e) => DropdownMenuItem(value: e, child: Text(e)),
-                            )
-                            .toList(),
-                        onChanged: (value) {
-                          setState(() {
-                            selectedYear = value;
-                          });
-                        },
-                      ),
-                    ),
-
-                    const SizedBox(width: 10),
-
-                    Expanded(
-                      child: DropdownButtonFormField<String>(
-                        value: selectedSection,
-                        decoration: const InputDecoration(
-                          labelText: "Section",
-                          border: OutlineInputBorder(),
-                        ),
-                        items: sections
-                            .map(
-                              (e) => DropdownMenuItem(value: e, child: Text(e)),
-                            )
-                            .toList(),
-                        onChanged: (value) {
-                          setState(() {
-                            selectedSection = value;
-                          });
-                        },
-                      ),
-                    ),
-
-                    const SizedBox(width: 10),
-
-                    // Add / remove departments, years and sections
-                    Tooltip(
-                      message: "Add / remove departments, years, sections",
-                      child: OutlinedButton.icon(
-                        onPressed: openManageFilters,
-                        icon: const Icon(Icons.tune),
-                        label: const Text("Manage"),
-                      ),
-                    ),
-                  ],
-                ),
-
-                const SizedBox(height: 15),
-
-                Row(
-                  children: [
-                    ElevatedButton.icon(
-                      onPressed: () {
-                        fetchData(
-                          department: selectedDepartment,
-                          year: selectedYear,
-                          section: selectedSection,
-                        );
-                      },
-                      icon: const Icon(Icons.search),
-                      label: const Text("View Records"),
-                    ),
-
-                    const SizedBox(width: 15),
-
-                    ElevatedButton.icon(
-                      onPressed: records.isEmpty ? null : downloadExcel,
-                      icon: const Icon(Icons.table_view),
-                      label: const Text("Download Excel for One class"),
-                    ),
-
-                    const SizedBox(width: 15),
-
-                    ElevatedButton.icon(
-                      onPressed: downloadAllExcel,
-                      icon: const Icon(Icons.download),
-                      label: const Text("Download All Classes"),
-                    ),
-                  ],
-                ),
-              ],
+                  ),
+                ],
+              ),
             ),
 
-            const SizedBox(height: 25),
+            const SizedBox(height: 12),
+
+            // Main actions
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Wrap(
+                spacing: 25,
+                runSpacing: 25,
+                children: [
+                  _actionButton(
+                    label: "View Records",
+                    icon: Icons.search,
+                    style: AppButtons.filled(AppColors.blue),
+                    onPressed: () => fetchData(
+                      department: selectedDepartment,
+                      year: selectedYear,
+                      section: selectedSection,
+                    ),
+                  ),
+                  _actionButton(
+                    label: "Excel for One class",
+                    icon: Icons.table_view,
+                    style: AppButtons.filled(AppColors.purple),
+                    onPressed: records.isEmpty ? null : downloadExcel,
+                  ),
+                  _actionButton(
+                    label: "All Classes",
+                    icon: Icons.download,
+                    style: AppButtons.filled(AppColors.blue),
+                    onPressed: downloadAllExcel,
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 12),
+            const Divider(height: 1),
+            const SizedBox(height: 12),
+
+            // Schedule + naming checks
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Wrap(
+                spacing: 25,
+                runSpacing: 25,
+                children: [
+                  _actionButton(
+                    label: "Check Schedule Completion",
+                    icon: Icons.fact_check,
+                    outlined: true,
+                    style: AppButtons.tinted(AppColors.green),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const ScheduleCompletionScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                  _actionButton(
+                    label: "Check Naming Mismatches",
+                    icon: Icons.spellcheck,
+                    outlined: true,
+                    style: AppButtons.tinted(AppColors.teal),
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const NamingCheckScreen(),
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
             // Loading
             if (isLoading)
               const Expanded(
                 child: Center(
-                  child: SpinKitFadingCircle(color: Colors.indigo, size: 60),
+                  child: SpinKitFadingCircle(color: AppColors.teal, size: 60),
                 ),
               )
             else
@@ -460,36 +576,40 @@ class _HomeScreenState extends State<HomeScreen> {
                 child: Column(
                   children: [
                     // Dashboard Cards
-                    Row(
-                      children: [
-                        const SizedBox(width: 10),
-
-                        DashboardCard(
-                          title: "Classes",
-                          value: totalClasses.toString(),
-                          icon: Icons.class_,
-                          color: Colors.blue,
-                        ),
-
-                        DashboardCard(
-                          title: "Staff",
-                          value: totalStaff.toString(),
-                          icon: Icons.people,
-                          color: Colors.green,
-                        ),
-
-                      ],
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: Wrap(
+                        spacing: 25,
+                        runSpacing: 25,
+                        children: [
+                          _StatCard(
+                            title: "Classes",
+                            value: totalClasses.toString(),
+                            icon: Icons.groups,
+                            color: AppColors.blue,
+                          ),
+                          _StatCard(
+                            title: "Staff",
+                            value: totalStaff.toString(),
+                            icon: Icons.person,
+                            color: AppColors.purple,
+                          ),
+                        ],
+                      ),
                     ),
 
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 16),
+
                     // Table
                     Expanded(
                       child: records.isEmpty
                           ? const Center(
                               child: Text(
                                 "Click 'View Records' to load records.",
-
-                                style: TextStyle(fontSize: 18),
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  color: AppColors.textSecondary,
+                                ),
                               ),
                             )
                           : buildTable(),
@@ -516,79 +636,84 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget buildTable() {
-    return DataTable2(
-      columnSpacing: 16,
-      horizontalMargin: 16,
-      minWidth: 1500,
-      // Taller rows (the default is 48) so long class / staff /
-      // subject names wrap onto a few lines instead of being cut off.
-      dataRowHeight: 80,
-      headingRowHeight: 56,
-      headingRowColor: WidgetStateProperty.all(Colors.indigo.shade100),
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.border),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: DataTable2(
+        columnSpacing: 16,
+        horizontalMargin: 16,
+        minWidth: 1500,
+        // Taller rows (the default is 48) so long class / staff /
+        // subject names wrap onto a few lines instead of being cut off.
+        dataRowHeight: 80,
+        headingRowHeight: 52,
+        headingRowColor: WidgetStateProperty.all(AppColors.surfaceHigh),
+        headingTextStyle: const TextStyle(
+          color: AppColors.textSecondary,
+          fontWeight: FontWeight.w600,
+          fontSize: 13,
+        ),
+        dataTextStyle: const TextStyle(
+          color: AppColors.textPrimary,
+          fontSize: 13,
+        ),
+        dividerThickness: 0.5,
 
-      // Name columns get the extra width; the button columns stay
-      // narrow.
-      columns: const [
-        DataColumn2(label: Text("Class"), size: ColumnSize.L),
-        DataColumn2(label: Text("Staff"), size: ColumnSize.M),
-        DataColumn2(label: Text("Subject"), size: ColumnSize.L),
-        DataColumn2(label: Text("Notes"), size: ColumnSize.S),
-        DataColumn2(label: Text("Assignments"), size: ColumnSize.S),
-        DataColumn2(label: Text("Q&A"), size: ColumnSize.S),
-        DataColumn2(label: Text("Duplicates"), size: ColumnSize.S),
-      ],
+        // Name columns get the extra width; the button columns stay
+        // narrow.
+        columns: const [
+          DataColumn2(label: Text("Class"), size: ColumnSize.L),
+          DataColumn2(label: Text("Staff"), size: ColumnSize.M),
+          DataColumn2(label: Text("Subject"), size: ColumnSize.L),
+          DataColumn2(label: Text("Notes"), size: ColumnSize.S),
+          DataColumn2(label: Text("Assignments"), size: ColumnSize.S),
+          DataColumn2(label: Text("Q&A"), size: ColumnSize.S),
+          DataColumn2(label: Text("Duplicates"), size: ColumnSize.S),
+        ],
 
-      rows: records.map((record) {
-        return DataRow(
-          cells: [
-            _nameCell(record.className),
-            _nameCell(record.staffName),
-            _nameCell(record.subject),
-            // Notes
-            DataCell(
-              ElevatedButton(
-                onPressed: () {
-                  showNotesDialog(record);
-                },
-
-                child: Text("View (${record.notes.length})"),
+        rows: records.map((record) {
+          return DataRow(
+            cells: [
+              _nameCell(record.className),
+              _nameCell(record.staffName),
+              _nameCell(record.subject),
+              // Notes
+              DataCell(
+                ElevatedButton(
+                  onPressed: () => showNotesDialog(record),
+                  child: Text("View (${record.notes.length})"),
+                ),
               ),
-            ),
 
-            // Assignments
-            DataCell(
-              ElevatedButton(
-                onPressed: () {
-                  showAssignmentDialog(record);
-                },
-                child: Text("View (${record.assignments.length})"),
+              // Assignments
+              DataCell(
+                ElevatedButton(
+                  onPressed: () => showAssignmentDialog(record),
+                  child: Text("View (${record.assignments.length})"),
+                ),
               ),
-            ),
-            // QA
-            DataCell(
-              ElevatedButton(
-                onPressed: () {
-                  showQADialog(record);
-                },
-                child: Text("View (${record.qa.length})"),
+              // QA
+              DataCell(
+                ElevatedButton(
+                  onPressed: () => showQADialog(record),
+                  child: Text("View (${record.qa.length})"),
+                ),
               ),
-            ),
-            // Duplicate Uploads
-            DataCell(
-              ElevatedButton(
-                onPressed: () {
-                  showDuplicateDialog(record);
-                },
-                child: const Text("View"),
+              // Duplicate Uploads
+              DataCell(
+                ElevatedButton(
+                  onPressed: () => showDuplicateDialog(record),
+                  child: const Text("View"),
+                ),
               ),
-            ),
-            // Pending
-
-            // Status
-
-          ],
-        );
-      }).toList(),
+            ],
+          );
+        }).toList(),
+      ),
     );
   }
 
@@ -642,9 +767,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     final item = record.assignments[index];
                     return ListTile(
                       leading: const Icon(Icons.assignment),
-
                       title: Text(item.title),
-
                       subtitle: Text(item.date),
                     );
                   },
@@ -747,21 +870,25 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-
   // About Dialog
   void showAboutDialogBox() {
+    const sectionStyle = TextStyle(
+      fontWeight: FontWeight.bold,
+      fontSize: 18,
+      color: AppColors.teal,
+    );
+
     showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: Row(
-            children: const [
-              Icon(Icons.info_outline, color: Colors.indigo),
+          title: const Row(
+            children: [
+              Icon(Icons.info_outline, color: AppColors.teal),
               SizedBox(width: 10),
               Text("About"),
             ],
           ),
-
           content: SizedBox(
             width: 650,
             child: SingleChildScrollView(
@@ -785,7 +912,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: Text(
                       "Version 1.0",
                       style: TextStyle(
-                        color: Colors.grey,
+                        color: AppColors.textSecondary,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
@@ -800,14 +927,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   SizedBox(height: 20),
 
-                  Text(
-                    "Key Features",
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 18,
-                      color: Colors.indigo,
-                    ),
-                  ),
+                  Text("Key Features", style: sectionStyle),
 
                   SizedBox(height: 10),
 
@@ -822,14 +942,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   SizedBox(height: 25),
 
-                  Text(
-                    "Leadership & Administrative Support",
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 18,
-                      color: Colors.indigo,
-                    ),
-                  ),
+                  Text("Leadership & Administrative Support",
+                      style: sectionStyle),
 
                   SizedBox(height: 10),
 
@@ -847,14 +961,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   SizedBox(height: 25),
 
-                  Text(
-                    "Development",
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 18,
-                      color: Colors.indigo,
-                    ),
-                  ),
+                  Text("Development", style: sectionStyle),
 
                   SizedBox(height: 10),
 
@@ -900,7 +1007,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       "Empowering academic excellence through digital innovation.",
                       style: TextStyle(
                         fontStyle: FontStyle.italic,
-                        color: Colors.grey,
+                        color: AppColors.textSecondary,
                       ),
                       textAlign: TextAlign.center,
                     ),
@@ -909,11 +1016,10 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ),
-
           actions: [
             ElevatedButton.icon(
               onPressed: () => Navigator.pop(context),
-              icon: const Icon(Icons.close),
+              icon: const Icon(Icons.close, size: 16),
               label: const Text("Close"),
             ),
           ],
